@@ -1,5 +1,5 @@
 {
-    "name": "digital-library-service",
+    "name": "library-service",
     "version": "1.0.0",
     "description": "Digital Library Service for managing book inventory and user borrowing.",
     "main": "dist/server.js",

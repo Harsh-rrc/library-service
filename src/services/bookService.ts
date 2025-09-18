@@ -209,3 +209,20 @@ export const returnBook = (id: string): Book | null => {
 export const getRecommendations = (): Book[] => {
     return structuredClone(books.slice(0, 3));
 };
+
+/**
+* Retrieves a single book by its ID.
+*
+* @param id - The ID of the book to retrieve
+* @returns {Book | null} The book object if found, null otherwise
+*
+* @example
+* const book = getBookById("1");
+* if (book) {
+*     console.log(book.title);
+* }
+*/
+export const getBookById = (id: string): Book | null => {
+    const book = books.find(b => b.id === id);
+    return book ? structuredClone(book) : null;
+};
