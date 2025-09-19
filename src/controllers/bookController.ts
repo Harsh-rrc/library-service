@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { HTTP_STATUS } from "../constants/httpConstants";
 import * as bookService from "../services/bookService";
+import { Book } from "../models/bookModel";
 
 export const getAllBooks = (req: Request, res: Response): void => {
     try {
@@ -17,20 +18,84 @@ export const getAllBooks = (req: Request, res: Response): void => {
 };
 
 export const addBook = (req: Request, res: Response): void => {
+
     try {
-        const newBook = req.body;
-        const createdBook = bookService.addBook(newBook);
+
+        // Use proper destructuring to extract fields from request body
+
+        const { title, author, genre } = req.body;
+ 
+        // Trim whitespace from all fields
+
+        const trimmedTitle = title?.trim();
+
+        const trimmedAuthor = author?.trim();
+
+        const trimmedGenre = genre?.trim();
+ 
+        // Validate that all required fields are provided and non-empty
+
+        if (!trimmedTitle) {
+
+            res.status(HTTP_STATUS.BAD_REQUEST).json({
+
+                message: "Title is required and cannot be empty"
+
+            });
+
+            return;
+
+        }
+ 
+        if (!trimmedAuthor) {
+
+            res.status(HTTP_STATUS.BAD_REQUEST).json({
+
+                message: "Author is required and cannot be empty"
+
+            });
+
+            return;
+
+        }
+ 
+        if (!trimmedGenre) {
+
+            res.status(HTTP_STATUS.BAD_REQUEST).json({
+
+                message: "Genre is required and cannot be empty"
+
+            });
+
+            return;
+
+        }
+
+        // Create book data with trimmed values using type-safe approach
+
+        const bookData: Omit<Book, "id" | "isBorrowed" | "borrowerId" | "dueDate"> = {
+
+            title: trimmedTitle,
+            author: trimmedAuthor,
+            genre: trimmedGenre
+
+        };
+        const createdBook = bookService.addBook(bookData);
+
         res.status(HTTP_STATUS.CREATED).json({
-            message: "Book added",
+
+            message: "Book added successfully",
             data: createdBook,
         });
+
     } catch (error) {
+
         res.status(HTTP_STATUS.INTERNAL_SERVER_ERROR).json({
             message: "Error adding book",
         });
     }
 };
-
+ 
 export const updateBook = (req: Request, res: Response): void => {
     try {
         const { id } = req.params;
